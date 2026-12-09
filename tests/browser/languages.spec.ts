@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('three grade-linked language cards and the student login fit supported iPad landscape sizes', async ({ page }) => {
+test('the three open language cards fit supported iPad landscape sizes', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.boot-splash')).toHaveCount(0);
   for (const size of [{ width: 1024, height: 768 }, { width: 1180, height: 820 }, { width: 1194, height: 834 }]) {
@@ -12,8 +12,7 @@ test('three grade-linked language cards and the student login fit supported iPad
     expect(cards).toEqual([true, true, true]);
     expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
   }
-  await expect(page.getByPlaceholder('firstnamelastname')).toBeVisible();
-  await expect(page.getByText(/Bruno Soares/)).toBeVisible();
+  await expect(page.getByRole('button', { name: /START MY JOURNEY/ })).toBeVisible();
   for (const language of [{ route: 'csharp', heading: 'Your C# journey' }, { route: 'swift', heading: 'Your Swift journey' }]) {
     await page.goto(`/${language.route}?qa=1`);
     await expect(page).toHaveURL(new RegExp(`/${language.route}\\?qa=1$`));

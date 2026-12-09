@@ -19,20 +19,15 @@ npx playwright install chromium webkit
 npm run test:e2e -- --workers=1
 ```
 
-The production output is `dist/`. A static host should rewrite navigation requests to `index.html` for the client-side routes. Fonts and artwork are served locally; student sessions, progress, garage choices, scores, and standings use Supabase.
+The production output is `dist/`. A static host should rewrite navigation requests to `index.html` for the client-side routes. Fonts and artwork are served locally. The game is open to anyone: there is no login and no server, and progress and garage choices are saved in the browser's local storage.
 
-## Supabase setup
+## Open play
 
-1. Authenticate and link the configured project with `npx supabase login` and `npx supabase link --project-ref imodobxbarcsjylvitxt`.
-2. Apply the migration and import the 276 supplied students with `npx supabase db push --include-seed`. The source snapshot is `supabase/students_supabase.csv`; regenerate the seed after updating it with `npm run seed:students`.
-3. Copy `.env.example` to `.env.local` for local development. The deployed project URL and publishable key are already configured as safe frontend fallbacks.
-4. Restart Vite after changing environment values.
-
-The browser has no direct table permissions. Login, settings, progress, and leaderboard access use narrowly granted database functions; student sessions are random, hashed, and expire after 30 days. Because the requested login has no password, a classmate who knows another student’s username and grade can still impersonate them. Add a per-student PIN or Supabase Auth before treating the scores as tamper-proof.
+Anyone who visits can play. The start screen asks only for a language (Python, Swift or C#); every playable level of every language is open. Stars, best scores, settings and the last language picked stay on the device (localStorage). The earlier class version (student login, teacher dashboard and all-time leaders on Supabase) is in the git history; the `supabase/` folder holds its migrations and is no longer used by the app.
 
 ## Play
 
-Choose your grade, enter the supplied first-and-last-name username, then select PRINT → PLAY MATCH. Grade 7 enters Python, Grade 8 enters Swift, and Grade 9 enters C#. The staff accounts `leleomaker`, `davimaker`, and `brianmaker` exist in every grade; after signing in they can open all three languages and use the TEACH DASHBOARD button. The dashboard refreshes every five seconds while the tab is visible, separates students by school year — 7th grade in Python, 8th grade in Swift, 9th grade in C# — and shows each student’s best score and stars for Levels 1–4 of that year’s language. The ALL-TIME LEADERS board ranks the top 10 per language by combined level bests and lists every level score for each student. Try the first-game code demo, watch the stadium reveal, then steer your rover and score the ball in the matching output goal. Settings includes a garage with four paints, three roof decals, three boost trails, and five atmosphere options. Choices sync to the active student and retain a local fallback.
+Pick a language, then START MY JOURNEY → choose an arena → PLAY MATCH. Try the first-game code demo, watch the stadium reveal, then steer your rover and score the ball in the matching output goal. Settings includes a garage with four paints, three roof decals, three boost trails, and five atmosphere options. Choices are saved on the device.
 
 | Action | Touch | Keyboard |
 |---|---|---|
@@ -60,7 +55,7 @@ Steering magnitude controls speed. Kicks follow the rover's facing direction and
 - No time-based failure. Potential XP starts at 300, has a three-second grace period, decays by seven per second, and stops at 60. The first round gets eight seconds and slower decay. Each round allows three kicks; Orbit Mode removes the kick option.
 - Accuracy +40, clean shot +20, streak +15 per consecutive clean round (capped at +75), Orbit +40, mastery +100.
 - Stars weight accuracy 50%, score 35%, and clean shots 15%, with additional wrong-goal caps. Completion always earns at least one star.
-- Supabase stores each student’s level bests, stars, attempts, and garage/settings profile. Local storage acts as a responsive cache and keeps the game playable when the remote service is temporarily unavailable. A completed level whose sync fails is queued locally and retried on the next login or reload.
+- Local storage keeps each language's level bests and stars, the garage/settings profile and the last language picked.
 
 ## Implementation
 
